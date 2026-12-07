@@ -30,6 +30,52 @@ class Normalize(unittest.TestCase):
         self.assertEqual(got, ["a.com", "b.com"])
 
 
+class Adblock(unittest.TestCase):
+    def parse(self, *lines):
+        return build.parse_adblock(list(lines))
+
+    def test_plain_and_allowed_modifiers(self):
+        b, e = self.parse("! comment", "||Ads.Example.com^", "||a.com^$third-party", "||b.com^$3p,important",
+                          "||c.com^$important", "", "[Adblock Plus 2.0]")
+        self.assertEqual(b, {"ads.example.com", "a.com", "b.com", "c.com"})
+        self.assertEqual(e, set())
+
+    def test_rejected(self):
+        b, e = self.parse("||a.com^$client=1.2.3.4", "||b.com^$dnstype=A", "||c.com^$denyallow=x.com",
+                          "||d.com^$badfilter", "||e.com^$ctag=x", "||f.com^$dnsrewrite=1.1.1.1",
+                          "||g.com^$important,badfilter", "||h.com^$~third-party",
+                          "@@||i.com^$badfilter")
+        self.assertEqual((b, e), (set(), set()))
+
+    def test_wildcard_regex_path_skipped(self):
+        b, e = self.parse("||ad-*.example.com^", "/ads\\d+\\.com/", "||example.com/ads^", "||example.com^|",
+                          "||direct.com", "|http://x.com^", "0.0.0.0 hosts.com", "||1.2.3.4^", "||localhost^",
+                          "@@|x.com^|", "@@|x.com^", "@@/regex/")
+        self.assertEqual((b, e), (set(), set()))
+
+    def test_exceptions_remove_domain_and_subdomains(self):
+        b, e = self.parse("||a.com^", "||x.a.com^", "||y.b.com^", "||keep.com^", "@@||a.com^", "@@||b.com^$important")
+        final, allow = build.apply_exceptions(b, e)
+        self.assertEqual(final, {"keep.com"})
+        self.assertEqual(allow, set())
+
+    def test_exception_under_blocked_parent_goes_to_allow(self):
+        b, e = self.parse("||example.com^", "||cdn.example.com^", "@@||cdn.example.com^", "@@||unrelated.org^",
+                          "||t.example.com^", "@@||deep.sub.example.com^")
+        final, allow = build.apply_exceptions(b, e)
+        self.assertEqual(final, {"example.com"})
+        self.assertEqual(allow, {"cdn.example.com", "deep.sub.example.com"})
+
+    def test_exception_with_end_anchor(self):
+        b, e = self.parse("||a.com^", "@@||a.com^|", "@@||b.com^|$important")
+        self.assertEqual((b, e), ({"a.com"}, {"a.com", "b.com"}))
+
+    def test_subdomain_dedup_and_ip(self):
+        b, _ = self.parse("||example.com^", "||sub.example.com^", "||8.8.8.8^")
+        final, _ = build.apply_exceptions(b, set())
+        self.assertEqual(final, {"example.com"})
+
+
 class RoundTrip(unittest.TestCase):
     def test_bin(self):
         doms = ["example.com", "doubleclick.net", "ads.doubleclick.net", "example.com"]
