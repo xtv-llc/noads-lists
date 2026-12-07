@@ -1,0 +1,5 @@
+# Domains that must never be blocked (a listed domain and all its subdomains
+# are removed from every category). One domain per line; '#' starts a comment.
+# Add an entry only when blocking it breaks a major site, and say why.
+#
+# (currently empty)
