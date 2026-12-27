@@ -152,6 +152,14 @@ def fetch(url, retries=4, timeout=60):
     raise RuntimeError("failed to fetch %s: %s" % (url, last))
 
 
+def adjust(domains, spec):
+    """Apply a category's own changes from sources.json: "remove" drops exactly those entries (unlike allowlist.txt,
+    a listed subdomain stays blocked), "add" puts entries in."""
+    if not isinstance(spec, dict):
+        return domains
+    return (domains - parse_lines(spec.get("remove", []))) | parse_lines(spec.get("add", []))
+
+
 def load_allowlist():
     with open(os.path.join(HERE, "allowlist.txt"), encoding="utf-8") as f:
         return parse_lines(f)
@@ -185,7 +193,7 @@ ADGUARD_UPSTREAMS = [
 
 
 def notice_text(sources):
-    cats = {c: (v["format"] if isinstance(v, dict) else "domains") for c, v in sources.items()}
+    cats = {c: (v.get("format", "domains") if isinstance(v, dict) else "domains") for c, v in sources.items()}
     out = ["NoAds lists - NOTICE", "",
            "These lists are derived works, modified by https://github.com/xtv-llc/noads-lists and published under GPL-3.0",
            "(see LICENSE). No additional restrictions are imposed.", ""]
@@ -203,7 +211,8 @@ def notice_text(sources):
                 "  the source of the EasyList material. hufilter material is credited to the hufilter authors (CC BY 4.0).", ""]
     if other:
         out += ["Categories %s: HaGeZi DNS Blocklists" % ", ".join(other),
-                "  https://github.com/hagezi/dns-blocklists (GPL-3.0)", ""]
+                "  https://github.com/hagezi/dns-blocklists (GPL-3.0)",
+                "  Modified: normalized, deduplicated; entries removed or added per category are listed in sources.json.", ""]
     return "\n".join(out)
 
 
@@ -256,7 +265,7 @@ def main():
             allows[cat] = sorted(al)
             print("%s: %d raw blocks, %d exceptions -> %d blocks, %d allow" % (cat, len(blocks), len(excepts), len(final), len(al)))
         else:
-            raw = parse_lines(text)
+            raw = adjust(parse_lines(text), spec)
             results[cat] = clean(raw, allow)
             print("%s: %d raw -> %d" % (cat, len(raw), len(results[cat])))
 
@@ -302,7 +311,7 @@ def main():
             '<!doctype html><html lang="en"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width,initial-scale=1">'
             "<title>noads-lists</title></head><body><h1>noads-lists</h1>"
-            "<p>Merged DNS blocklists for NoAds. Updated weekly. Generated %s.</p>"
+            "<p>Merged DNS blocklists for NoAds and NoAdult. Updated weekly. Generated %s.</p>"
             '<ul><li><a href="manifest.json">manifest.json</a></li>\n%s'
             '<li><a href="NOTICE.txt">NOTICE.txt</a> (sources and attribution)</li>'
             '<li><a href="LICENSE">LICENSE</a> (GPL-3.0)</li></ul>'

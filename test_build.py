@@ -76,6 +76,16 @@ class Adblock(unittest.TestCase):
         self.assertEqual(final, {"example.com"})
 
 
+class Adjust(unittest.TestCase):
+    def test_remove_is_exact_and_add_puts_in(self):
+        got = build.adjust({"example.com", "sub.example.com", "other.net"},
+                           {"remove": ["example.com"], "add": ["New.Example.org"]})
+        self.assertEqual(got, {"sub.example.com", "other.net", "new.example.org"})
+
+    def test_plain_url_spec_changes_nothing(self):
+        self.assertEqual(build.adjust({"example.com"}, "https://x/"), {"example.com"})
+
+
 class Version(unittest.TestCase):
     def test_fits_a_32_bit_int(self):
         import datetime
