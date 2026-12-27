@@ -227,6 +227,11 @@ def write_list(cat, doms, header_src, stamp, sources_url, suffix=""):
     return data
 
 
+def manifest_version(now):
+    """The date as 8 digits (20261227). NoAds up to 0.9.2 reads this as a 32-bit int: a longer number made every update fail."""
+    return int(now.strftime("%Y%m%d"))
+
+
 def main():
     with open(os.path.join(HERE, "sources.json"), encoding="utf-8") as f:
         sources = json.load(f)
@@ -267,7 +272,7 @@ def main():
 
     os.makedirs(DIST, exist_ok=True)
     stamp = now.strftime("%Y-%m-%dT%H:%M:%SZ")
-    manifest = {"version": int(now.strftime("%Y%m%d%H%M")), "generated_at": stamp, "lists": {}}
+    manifest = {"version": manifest_version(now), "generated_at": stamp, "lists": {}}
     for cat, doms in results.items():
         credit = ADGUARD_CREDIT if fmts[cat] == "adblock" else HAGEZI_CREDIT
         data = write_list(cat, doms, credit, stamp, urls[cat])
@@ -297,7 +302,7 @@ def main():
             '<!doctype html><html lang="en"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width,initial-scale=1">'
             "<title>noads-lists</title></head><body><h1>noads-lists</h1>"
-            "<p>Merged DNS blocklists for NoAds. Updated daily. Generated %s.</p>"
+            "<p>Merged DNS blocklists for NoAds. Updated weekly. Generated %s.</p>"
             '<ul><li><a href="manifest.json">manifest.json</a></li>\n%s'
             '<li><a href="NOTICE.txt">NOTICE.txt</a> (sources and attribution)</li>'
             '<li><a href="LICENSE">LICENSE</a> (GPL-3.0)</li></ul>'

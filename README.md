@@ -1,6 +1,6 @@
 # noads-lists
 
-Merged DNS blocklists for the Android ad blocker "NoAds", rebuilt daily and published with GitHub Pages. This repository contains only the list builder and its configuration, no app code.
+Merged DNS blocklists for the Android ad blocker "NoAds", rebuilt weekly and published with GitHub Pages. This repository contains only the list builder and its configuration, no app code.
 
 The ads list is derived from the [AdGuard DNS filter](https://github.com/AdguardTeam/AdGuardSDNSFilter) (GPL-3.0). The trackers and threats lists are derived from [HaGeZi DNS Blocklists](https://github.com/hagezi/dns-blocklists) (GPL-3.0). See `NOTICE.txt` (also published) for the full attribution.
 
