@@ -1,8 +1,8 @@
 # noads-lists
 
-Merged DNS blocklists for the Android ad blocker "NoAds", rebuilt weekly and published with GitHub Pages. This repository contains only the list builder and its configuration, no app code.
+Merged DNS blocklists for the Android apps "NoAds" (ad blocker: `ads`, `trackers`, `threats`) and "NoAdult" (adult content blocker: `adult`, `doh`), rebuilt weekly and published with GitHub Pages. This repository contains only the list builder and its configuration, no app code.
 
-The ads list is derived from the [AdGuard DNS filter](https://github.com/AdguardTeam/AdGuardSDNSFilter) (GPL-3.0). The trackers and threats lists are derived from [HaGeZi DNS Blocklists](https://github.com/hagezi/dns-blocklists) (GPL-3.0). See `NOTICE.txt` (also published) for the full attribution.
+The ads list is derived from the [AdGuard DNS filter](https://github.com/AdguardTeam/AdGuardSDNSFilter) (GPL-3.0). The trackers, threats, adult and doh lists are derived from [HaGeZi DNS Blocklists](https://github.com/hagezi/dns-blocklists) (GPL-3.0). See `NOTICE.txt` (also published) for the full attribution.
 
 ## Sources
 
@@ -11,6 +11,8 @@ The ads list is derived from the [AdGuard DNS filter](https://github.com/Adguard
 | `ads` | https://raw.githubusercontent.com/AdguardTeam/AdGuardSDNSFilter/gh-pages/Filters/filter.txt (AdGuard DNS filter) | AdGuard/Adblock syntax |
 | `trackers` | https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/multi-onlydomains.txt (HaGeZi) | domains |
 | `threats` | https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/tif.mini-onlydomains.txt (HaGeZi) | domains |
+| `adult` | https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/nsfw-onlydomains.txt (HaGeZi) | domains |
+| `doh` (encrypted DNS servers) | https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/doh-onlydomains.txt (HaGeZi) | domains |
 
 ### Upstream lists of the AdGuard DNS filter
 
@@ -37,18 +39,19 @@ Attribution: "The EasyList authors (https://easylist.to/)" are credited as the s
 2. Internationalized names are converted to Punycode; invalid entries are dropped (labels longer than 63 characters, names longer than 253 characters, fewer than 2 labels, IP addresses).
 3. Duplicates are removed.
 4. A domain is removed when one of its parent domains (2 or more labels) is already in the same list, since the parent covers it.
-5. Domains in `allowlist.txt`, and their subdomains, are removed.
-6. Each list is additionally converted to a binary file of 64-bit FNV-1a hashes (format below).
+5. `adult` and `doh` only: the entries under `remove` in `sources.json` are dropped (exact match) and those under `add` are put in.
+6. Domains in `allowlist.txt`, and their subdomains, are removed.
+7. Each list is additionally converted to a binary file of 64-bit FNV-1a hashes (format below).
 
 ## Published files
 
 Base URL: https://xtv-llc.github.io/noads-lists/
 
 - `manifest.json` (version, generation time, per-list count, SHA-256 of the `.bin`, source URL)
-- `ads.txt`, `trackers.txt`, `threats.txt` (plain text, one domain per line)
+- `ads.txt`, `trackers.txt`, `threats.txt`, `adult.txt`, `doh.txt` (plain text, one domain per line)
 - `ads.allow.txt`, `ads.allow.bin` (exceptions of the AdGuard DNS filter that sit below a blocked parent; listed in the manifest as `allow_bin`, `allow_sha256`, `allow_count`)
 - `NOTICE.txt` (sources and attribution)
-- `ads.bin`, `trackers.bin`, `threats.bin` (binary)
+- `ads.bin`, `trackers.bin`, `threats.bin`, `adult.bin`, `doh.bin` (binary)
 
 The plain-text lists are the preferred form for making modifications. The `.bin` files are derived from them.
 
