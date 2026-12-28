@@ -4,5 +4,29 @@
     "format": "adblock"
   },
   "trackers": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/multi-onlydomains.txt",
-  "threats": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/tif.mini-onlydomains.txt"
+  "threats": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/tif.mini-onlydomains.txt",
+  "adult": {
+    "url": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/nsfw-onlydomains.txt",
+    "remove": [
+      "nicovideo.jp",
+      "dmm.com",
+      "webtoons.com",
+      "scarleteen.com",
+      "tinder.com",
+      "bumble.com",
+      "hinge.co",
+      "okcupid.com",
+      "match.com",
+      "grindr.com"
+    ],
+    "add": [
+      "share-videos.se"
+    ]
+  },
+  "doh": {
+    "url": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/doh-onlydomains.txt",
+    "add": [
+      "use-application-dns.net"
+    ]
+  }
 }
