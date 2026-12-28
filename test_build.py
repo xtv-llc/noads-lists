@@ -76,6 +76,13 @@ class Adblock(unittest.TestCase):
         self.assertEqual(final, {"example.com"})
 
 
+class Version(unittest.TestCase):
+    def test_fits_a_32_bit_int(self):
+        import datetime
+        self.assertEqual(build.manifest_version(datetime.datetime(2026, 12, 27, 11, 40)), 20261227)
+        self.assertLess(build.manifest_version(datetime.datetime(2099, 12, 31)), 2 ** 31)
+
+
 class RoundTrip(unittest.TestCase):
     def test_bin(self):
         doms = ["example.com", "doubleclick.net", "ads.doubleclick.net", "example.com"]

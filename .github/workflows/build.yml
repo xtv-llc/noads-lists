@@ -1,7 +1,7 @@
 name: build
 on:
   schedule:
-    - cron: "17 4 * * *"
+    - cron: "17 4 * * 1"  # weekly: every rebuild makes each device download about 4 MB
   workflow_dispatch:
   push:
     branches: [main]
